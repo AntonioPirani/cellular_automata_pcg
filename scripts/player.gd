@@ -57,6 +57,3 @@ func zoom_out():
 	target_zoom += Vector2(ZOOM_STEP, ZOOM_STEP)
 	target_zoom.x = clamp(target_zoom.x, MIN_ZOOM, MAX_ZOOM)
 	target_zoom.y = clamp(target_zoom.y, MIN_ZOOM, MAX_ZOOM)
-
-#TODO: replace the tiles so they are visually pleasing and match the layout
-#TODO: add a chest that randomly spawns every time in dirt

@@ -1,6 +1,7 @@
 extends Node2D
 
 @onready var ground: TileMapLayer = $Ground
+@onready var overlay: TileMapLayer = $Overlay
 @onready var player := get_parent().get_node("Player")
 
 enum TileType {
@@ -56,24 +57,20 @@ func generate_noise(noise_density: int):
 			else:
 				grid[y][x] = TileType.WALL
 
-func draw_grid():
-	ground.clear()
-	for y in range(MAP_HEIGHT):
-		for x in range(MAP_WIDTH):
-			var cell := Vector2i(x, y)
-			var tile_type: TileType = grid[y][x]
-
-			ground.set_cell(
-				cell,
-				TILE_SOURCE_ID,
-				TILE_ATLAS[tile_type]
-			)
-
+# I manually set the spawn area to be a square
 func carve_spawn_area():
-	for y in range(MAP_HEIGHT):
-		for x in range(MAP_WIDTH):
-			if is_in_spawn_area(x, y):
-				grid[y][x] = TileType.SPAWN
+	var center: Vector2i = get_spawn_center()
+	#var spawn_x: int = center.x
+	#var spawn_y: int = center.y
+	
+	for y in range(-1*SPAWN_RADIUS,2*SPAWN_RADIUS):
+		for x in range(-1*SPAWN_RADIUS,2*SPAWN_RADIUS):
+			grid[center.x+x][center.y+y] = TileType.FLOOR #it was SPAWN before
+	
+	#for y in range(MAP_HEIGHT):
+		#for x in range(MAP_WIDTH):
+			#if is_in_spawn_area(x, y):
+				#grid[y][x] = TileType.FLOOR #it was SPAWN before
 
 func cellular_automata(iterations: int):
 	for i in range(iterations):
@@ -83,7 +80,7 @@ func cellular_automata(iterations: int):
 			for x in range(MAP_WIDTH):
 				# Protect spawn area
 				if is_in_spawn_area(x, y):
-					grid[y][x] = TileType.SPAWN
+					#grid[y][x] = TileType.FLOOR #it was SPAWN before
 					continue
 					
 				var wall_count := 0
@@ -110,6 +107,22 @@ func cellular_automata(iterations: int):
 				else:
 					grid[y][x] = TileType.FLOOR
 
+func draw_grid():
+	ground.clear()
+	overlay.clear()
+	for y in range(MAP_HEIGHT):
+		for x in range(MAP_WIDTH):
+			var cell := Vector2i(x, y)
+			var tile_type: TileType = grid[y][x]
+
+			#TODO: if cell is water, dont set it if I add another tilemaplayer as all water
+			ground.set_cell(
+				cell,
+				TILE_SOURCE_ID,
+				TILE_ATLAS[tile_type]
+			)
+	draw_spawn_overlay()
+
 
 # ----- Helper functions -----
 
@@ -125,7 +138,7 @@ func is_in_spawn_area(x: int, y: int) -> bool:
 # This is to translate Tilemap coordinates into global coordinates so that I can spawn the player in the center
 func get_spawn_world_position() -> Vector2:
 	var cell := get_spawn_center()
-	return ground.map_to_local(cell) + Vector2(ground.tile_set.tile_size) / 2.0
+	return ground.map_to_local(cell)
 
 # Used to prevent reading the already changed cells, making the process more accurate
 func copy_grid(original: Array) -> Array:
@@ -133,3 +146,55 @@ func copy_grid(original: Array) -> Array:
 	for row in original:
 		new_grid.append(row.duplicate())
 	return new_grid
+
+
+enum SpawnTile {
+	CORNER_NW,
+	CORNER_N,
+	CORNER_NE,
+	CORNER_E,
+	CORNER_SE,
+	CORNER_S,
+	CORNER_SW,
+	CORNER_W,
+	CENTER
+}
+
+const SPAWN_ATLAS := {
+	SpawnTile.CORNER_NW: Vector2i(17, 9),
+	SpawnTile.CORNER_N: Vector2i(18, 9),
+	SpawnTile.CORNER_NE: Vector2i(19, 9),
+	SpawnTile.CORNER_E: Vector2i(19, 10),
+	SpawnTile.CORNER_SE: Vector2i(19, 11),
+	SpawnTile.CORNER_S: Vector2i(18, 11),
+	SpawnTile.CORNER_SW: Vector2i(17, 11),
+	SpawnTile.CORNER_W: Vector2i(17, 10),
+	SpawnTile.CENTER:  Vector2i(14, 8)
+}
+
+const SPAWN_OFFSETS := {
+	SpawnTile.CORNER_NW: Vector2i(-1, -1),
+	SpawnTile.CORNER_N: Vector2i(0, -1),
+	SpawnTile.CORNER_NE: Vector2i(1, -1),
+	SpawnTile.CORNER_E: Vector2i(1, 0),
+	SpawnTile.CORNER_SE: Vector2i(1, 1),
+	SpawnTile.CORNER_S: Vector2i(0, 1),
+	SpawnTile.CORNER_SW: Vector2i(-1, 1),
+	SpawnTile.CORNER_W: Vector2i(-1, 0),
+	SpawnTile.CENTER: Vector2i(0, 0)
+}
+
+func draw_spawn_overlay():
+	var center: Vector2i = get_spawn_center()
+	for spawn_tile in SpawnTile.values():
+		var position: Vector2i = center + SPAWN_OFFSETS[spawn_tile]
+		overlay.set_cell(
+			position,
+			TILE_SOURCE_ID,
+			SPAWN_ATLAS[spawn_tile]
+		)
+	
+	
+#TODO: replace the tiles so they are visually pleasing and match the layout
+#TODO: add a chest that randomly spawns every time in dirt
+#TODO: check draw_grid function
