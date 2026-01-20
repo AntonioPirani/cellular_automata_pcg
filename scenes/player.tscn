@@ -417,7 +417,7 @@ position = Vector2(0, -8)
 sprite_frames = SubResource("SpriteFrames_oprun")
 animation = &"sleep"
 autoplay = "idle"
-frame_progress = 0.818192
+frame_progress = 0.962246
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, 4.5)

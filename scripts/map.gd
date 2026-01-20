@@ -42,87 +42,135 @@ func _process(delta: float) -> void:
 func init_grid():
 	grid.clear()
 
-	for y in range(MAP_HEIGHT):
-		var row := []
-		for x in range(MAP_WIDTH):
-			row.append(TileType.WALL)
-		grid.append(row)
+	for x in range(MAP_WIDTH):
+		var column := []
+		for y in range(MAP_HEIGHT):
+			column.append(TileType.WALL)
+		grid.append(column)
+
 
 # ----- Functions -----
 func generate_noise(noise_density: int):
-	for y in range(MAP_HEIGHT):
-		for x in range(MAP_WIDTH):
+	for x in range(MAP_WIDTH):
+		for y in range(MAP_HEIGHT):
 			if randi() % 100 > noise_density:
-				grid[y][x] = TileType.FLOOR
+				grid[x][y] = TileType.FLOOR
 			else:
-				grid[y][x] = TileType.WALL
+				grid[x][y] = TileType.WALL
+
 
 # I manually set the spawn area to be a square
 func carve_spawn_area():
 	var center: Vector2i = get_spawn_center()
-	#var spawn_x: int = center.x
-	#var spawn_y: int = center.y
-	
-	for y in range(-1*SPAWN_RADIUS,2*SPAWN_RADIUS):
-		for x in range(-1*SPAWN_RADIUS,2*SPAWN_RADIUS):
-			grid[center.x+x][center.y+y] = TileType.FLOOR #it was SPAWN before
-	
-	#for y in range(MAP_HEIGHT):
-		#for x in range(MAP_WIDTH):
-			#if is_in_spawn_area(x, y):
-				#grid[y][x] = TileType.FLOOR #it was SPAWN before
+	for dx in range(-SPAWN_RADIUS, SPAWN_RADIUS + 1):
+		for dy in range(-SPAWN_RADIUS, SPAWN_RADIUS + 1):
+			var x := center.x + dx
+			var y := center.y + dy
+			if x >= 0 and y >= 0 and x < MAP_WIDTH and y < MAP_HEIGHT:
+				grid[x][y] = TileType.FLOOR
+
+#func carve_spawn_area():
+	#var center: Vector2i = get_spawn_center()
+	##var spawn_x: int = center.x
+	##var spawn_y: int = center.y
+	#for y in range(-1*SPAWN_RADIUS,2*SPAWN_RADIUS):
+		#for x in range(-1*SPAWN_RADIUS,2*SPAWN_RADIUS):
+			#grid[center.x+x][center.y+y] = TileType.FLOOR #it was SPAWN before
+	##for y in range(MAP_HEIGHT):
+		##for x in range(MAP_WIDTH):
+			##if is_in_spawn_area(x, y):
+				##grid[y][x] = TileType.FLOOR #it was SPAWN before
 
 func cellular_automata(iterations: int):
 	for i in range(iterations):
 		var grid_copy = copy_grid(grid)
-		
-		for y in range(MAP_HEIGHT):
-			for x in range(MAP_WIDTH):
-				# Protect spawn area
+
+		for x in range(MAP_WIDTH):
+			for y in range(MAP_HEIGHT):
+
 				if is_in_spawn_area(x, y):
 					#grid[y][x] = TileType.FLOOR #it was SPAWN before
 					continue
-					
+
 				var wall_count := 0
 				var is_border := false
-				
+
 				# Check neighbors
-				for dy in range(-1, 2):  # -1, 0, 1
-					for dx in range(-1, 2):
+				for dx in range(-1, 2):
+					for dy in range(-1, 2):
 						if dx == 0 and dy == 0:
 							continue
-							
+
 						var nx := x + dx
 						var ny := y + dy
-						
+
 						if nx < 0 or ny < 0 or nx >= MAP_WIDTH or ny >= MAP_HEIGHT:
 							is_border = true
-						else:
-							if grid_copy[ny][nx] == TileType.WALL:
-								wall_count += 1
-								
-				# Apply CA rule
+						elif grid_copy[nx][ny] == TileType.WALL:
+							wall_count += 1
+				
+				# CA rules
 				if wall_count > 4 or is_border:
-					grid[y][x] = TileType.WALL
+					grid[x][y] = TileType.WALL
 				else:
-					grid[y][x] = TileType.FLOOR
+					grid[x][y] = TileType.FLOOR
+
+
+#func cellular_automata(iterations: int):
+	#for i in range(iterations):
+		#var grid_copy = copy_grid(grid)
+		#
+		#for y in range(MAP_HEIGHT):
+			#for x in range(MAP_WIDTH):
+				## Protect spawn area
+				#if is_in_spawn_area(x, y):
+					##grid[y][x] = TileType.FLOOR #it was SPAWN before
+					#continue
+					#
+				#var wall_count := 0
+				#var is_border := false
+				#
+				## Check neighbors
+				#for dy in range(-1, 2):  # -1, 0, 1
+					#for dx in range(-1, 2):
+						#if dx == 0 and dy == 0:
+							#continue
+							#
+						#var nx := x + dx
+						#var ny := y + dy
+						#
+						#if nx < 0 or ny < 0 or nx >= MAP_WIDTH or ny >= MAP_HEIGHT:
+							#is_border = true
+						#else:
+							#if grid_copy[ny][nx] == TileType.WALL:
+								#wall_count += 1
+								#
+				## Apply CA rule
+				#if wall_count > 4 or is_border:
+					#grid[y][x] = TileType.WALL
+				#else:
+					#grid[y][x] = TileType.FLOOR
 
 func draw_grid():
 	ground.clear()
 	overlay.clear()
-	for y in range(MAP_HEIGHT):
-		for x in range(MAP_WIDTH):
+
+	var floor_cells: Array[Vector2i] = []
+
+	for x in range(MAP_WIDTH):
+		for y in range(MAP_HEIGHT):
 			var cell := Vector2i(x, y)
-			var tile_type: TileType = grid[y][x]
+			var tile_type: TileType = grid[x][y]
 
-			#TODO: if cell is water, dont set it if I add another tilemaplayer as all water
-			ground.set_cell(
-				cell,
-				TILE_SOURCE_ID,
-				TILE_ATLAS[tile_type]
-			)
+			if tile_type == TileType.WALL:
+				ground.set_cell(cell, TILE_SOURCE_ID, TILE_ATLAS[TileType.WALL])
+			else:
+				floor_cells.append(cell)
+
+	if floor_cells.size() > 0:
+		ground.set_cells_terrain_connect(floor_cells, 0, 0) # first 0 is terrain_set, second 0 is terrain ID
+
 	draw_spawn_overlay()
-
 
 # ----- Helper functions -----
 
@@ -143,8 +191,8 @@ func get_spawn_world_position() -> Vector2:
 # Used to prevent reading the already changed cells, making the process more accurate
 func copy_grid(original: Array) -> Array:
 	var new_grid := []
-	for row in original:
-		new_grid.append(row.duplicate())
+	for column in original:
+		new_grid.append(column.duplicate())
 	return new_grid
 
 
