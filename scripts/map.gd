@@ -18,6 +18,8 @@ const CELLULAR_INTERACTIONS := 10 # the more the smoother
 const SPAWN_RADIUS := 1 # 1 -> 3x3 square
 
 const TILE_SOURCE_ID := 0
+const WATER_TILE_SOURCE_ID:= 2 # ID for the Water tileset
+
 const TILE_ATLAS := {
 	TileType.FLOOR: Vector2i(8, 1),
 	TileType.WALL:  Vector2i(5, 11),
@@ -145,6 +147,7 @@ func draw_grid():
 
 	draw_water_underlay()
 	draw_spawn_overlay()
+	draw_map_borders()
 
 # ----- Helper functions -----
 
@@ -222,8 +225,52 @@ func draw_water_underlay():
 		for x in range(MAP_WIDTH):
 			water.set_cell(
 				Vector2i(x, y),
-				TILE_SOURCE_ID+2, #the ID of the new tilemap is 2
+				WATER_TILE_SOURCE_ID,
 				TILE_ATLAS[TileType.WALL]
 			)
+
+const NORTH_BORDER_OFFSET := -4
+enum BorderTile {
+	WALL,
+	NORTH,
+	NORTH_PLUS,
+	EAST,
+	SOUTH,
+	WEST,
+	CORNER
+}
+
+const BORDER_ATLAS := {
+	BorderTile.WALL: Vector2i(1, 3),
+	BorderTile.NORTH: Vector2i(1, 2),
+	BorderTile.NORTH_PLUS: Vector2i(1, 1),
+	BorderTile.EAST: Vector2i(0, 1),
+	BorderTile.SOUTH: Vector2i(1, 0),
+	BorderTile.WEST: Vector2i(2, 1),
+	BorderTile.CORNER: Vector2i(1, 1)
+}
+
+func draw_map_borders():
+	
+	#top and bottom
+	for x in range(0, MAP_WIDTH):
+		water.set_cell(Vector2i(x, -1), WATER_TILE_SOURCE_ID, BORDER_ATLAS[BorderTile.WALL])
+		water.set_cell(Vector2i(x, -2), WATER_TILE_SOURCE_ID, BORDER_ATLAS[BorderTile.WALL])
+		water.set_cell(Vector2i(x, -3), WATER_TILE_SOURCE_ID, BORDER_ATLAS[BorderTile.NORTH])
+		water.set_cell(Vector2i(x, NORTH_BORDER_OFFSET), WATER_TILE_SOURCE_ID, BORDER_ATLAS[BorderTile.NORTH_PLUS])
+		water.set_cell(Vector2i(x, MAP_HEIGHT),  WATER_TILE_SOURCE_ID, BORDER_ATLAS[BorderTile.SOUTH])
+
+	# left & right
+	for y in range(-4, MAP_HEIGHT):
+		water.set_cell(Vector2i(-1, y), WATER_TILE_SOURCE_ID, BORDER_ATLAS[BorderTile.WEST])
+		water.set_cell(Vector2i(MAP_WIDTH, y),  WATER_TILE_SOURCE_ID, BORDER_ATLAS[BorderTile.EAST])
+
+	#corners 
+	water.set_cell(Vector2i(-1, NORTH_BORDER_OFFSET), WATER_TILE_SOURCE_ID, BORDER_ATLAS[BorderTile.CORNER]) # NW
+	water.set_cell(Vector2i(MAP_WIDTH, NORTH_BORDER_OFFSET), WATER_TILE_SOURCE_ID, BORDER_ATLAS[BorderTile.CORNER]) # NE
+	water.set_cell(Vector2i(-1, MAP_HEIGHT), WATER_TILE_SOURCE_ID, BORDER_ATLAS[BorderTile.CORNER]) # SW
+	water.set_cell(Vector2i(MAP_WIDTH, MAP_HEIGHT), WATER_TILE_SOURCE_ID, BORDER_ATLAS[BorderTile.CORNER]) #SE
+
+
 #TODO: add a chest that randomly spawns every time in dirt
 #TODO: check draw_grid function

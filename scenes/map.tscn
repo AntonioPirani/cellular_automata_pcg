@@ -1277,7 +1277,6 @@ tile_set = SubResource("TileSet_nakos")
 [node name="Ground" type="TileMapLayer" parent="."]
 position = Vector2(0, -1)
 tile_set = SubResource("TileSet_hrmi8")
-collision_enabled = false
 collision_visibility_mode = 1
 
 [node name="Overlay" type="TileMapLayer" parent="."]
