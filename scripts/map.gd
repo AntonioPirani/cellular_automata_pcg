@@ -1,5 +1,6 @@
 extends Node2D
 
+@onready var water: TileMapLayer = $Water #water and map borders
 @onready var ground: TileMapLayer = $Ground
 @onready var overlay: TileMapLayer = $Overlay
 @onready var player := get_parent().get_node("Player")
@@ -7,20 +8,20 @@ extends Node2D
 enum TileType {
 	FLOOR,
 	WALL,
-	SPAWN
+	#SPAWN
 }
 
 const MAP_WIDTH := 32
 const MAP_HEIGHT := 32
 const NOISE_DENSITY := 60
-const CELLULAR_INTERACTIONS := 5 # the more the smoother
-const SPAWN_RADIUS := 1 # 3x3 square
+const CELLULAR_INTERACTIONS := 10 # the more the smoother
+const SPAWN_RADIUS := 1 # 1 -> 3x3 square
 
 const TILE_SOURCE_ID := 0
 const TILE_ATLAS := {
 	TileType.FLOOR: Vector2i(8, 1),
 	TileType.WALL:  Vector2i(5, 11),
-	TileType.SPAWN:  Vector2i(15, 1)
+	#TileType.SPAWN:  Vector2i(15, 1)
 }
 
 var grid: Array = []
@@ -69,6 +70,7 @@ func carve_spawn_area():
 			if x >= 0 and y >= 0 and x < MAP_WIDTH and y < MAP_HEIGHT:
 				grid[x][y] = TileType.FLOOR
 
+# old for Y and X
 #func carve_spawn_area():
 	#var center: Vector2i = get_spawn_center()
 	##var spawn_x: int = center.x
@@ -116,42 +118,8 @@ func cellular_automata(iterations: int):
 					grid[x][y] = TileType.FLOOR
 
 
-#func cellular_automata(iterations: int):
-	#for i in range(iterations):
-		#var grid_copy = copy_grid(grid)
-		#
-		#for y in range(MAP_HEIGHT):
-			#for x in range(MAP_WIDTH):
-				## Protect spawn area
-				#if is_in_spawn_area(x, y):
-					##grid[y][x] = TileType.FLOOR #it was SPAWN before
-					#continue
-					#
-				#var wall_count := 0
-				#var is_border := false
-				#
-				## Check neighbors
-				#for dy in range(-1, 2):  # -1, 0, 1
-					#for dx in range(-1, 2):
-						#if dx == 0 and dy == 0:
-							#continue
-							#
-						#var nx := x + dx
-						#var ny := y + dy
-						#
-						#if nx < 0 or ny < 0 or nx >= MAP_WIDTH or ny >= MAP_HEIGHT:
-							#is_border = true
-						#else:
-							#if grid_copy[ny][nx] == TileType.WALL:
-								#wall_count += 1
-								#
-				## Apply CA rule
-				#if wall_count > 4 or is_border:
-					#grid[y][x] = TileType.WALL
-				#else:
-					#grid[y][x] = TileType.FLOOR
-
 func draw_grid():
+	water.clear()
 	ground.clear()
 	overlay.clear()
 
@@ -162,14 +130,20 @@ func draw_grid():
 			var cell := Vector2i(x, y)
 			var tile_type: TileType = grid[x][y]
 
-			if tile_type == TileType.WALL:
-				ground.set_cell(cell, TILE_SOURCE_ID, TILE_ATLAS[TileType.WALL])
-			else:
+			if tile_type == TileType.FLOOR:
 				floor_cells.append(cell)
+			# with new Water layer i dont draw the walls anymore
+			#if tile_type == TileType.WALL:
+				#pass
+				##ground.set_cell(cell, TILE_SOURCE_ID, TILE_ATLAS[TileType.WALL])
+			#else:
+				#floor_cells.append(cell)
 
+	#autotiling using Godot's in built terrain system
 	if floor_cells.size() > 0:
 		ground.set_cells_terrain_connect(floor_cells, 0, 0) # first 0 is terrain_set, second 0 is terrain ID
 
+	draw_water_underlay()
 	draw_spawn_overlay()
 
 # ----- Helper functions -----
@@ -195,7 +169,8 @@ func copy_grid(original: Array) -> Array:
 		new_grid.append(column.duplicate())
 	return new_grid
 
-
+# the following I used to create the overlay stones for the spawn area
+# i tried with making a single tile but i'd have to replace the tileset and it's too late now
 enum SpawnTile {
 	CORNER_NW,
 	CORNER_N,
@@ -242,7 +217,13 @@ func draw_spawn_overlay():
 			SPAWN_ATLAS[spawn_tile]
 		)
 	
-	
-#TODO: replace the tiles so they are visually pleasing and match the layout
+func draw_water_underlay():
+	for y in range(MAP_HEIGHT):
+		for x in range(MAP_WIDTH):
+			water.set_cell(
+				Vector2i(x, y),
+				TILE_SOURCE_ID+2, #the ID of the new tilemap is 2
+				TILE_ATLAS[TileType.WALL]
+			)
 #TODO: add a chest that randomly spawns every time in dirt
 #TODO: check draw_grid function
