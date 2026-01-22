@@ -1,5 +1,7 @@
 extends Node2D
 
+class_name Map
+
 @onready var water: TileMapLayer = $Water #water and map borders
 @onready var ground: TileMapLayer = $Ground
 @onready var overlay: TileMapLayer = $Overlay
@@ -14,7 +16,7 @@ enum TileType {
 const MAP_WIDTH := 32
 const MAP_HEIGHT := 32
 const NOISE_DENSITY := 60
-const CELLULAR_INTERACTIONS := 10 # the more the smoother
+#var CELLULAR_ITERATIONS := 10 # the more the smoother
 const SPAWN_RADIUS := 1 # 1 -> 3x3 square
 
 const TILE_SOURCE_ID := 0
@@ -35,7 +37,7 @@ func _ready() -> void:
 	init_grid()
 	generate_noise(NOISE_DENSITY)
 	carve_spawn_area()
-	cellular_automata(CELLULAR_INTERACTIONS)
+	cellular_automata(GameState.CELLULAR_ITERATIONS)
 	draw_grid()
 	player.global_position = ground.to_global(get_spawn_world_position())
 
@@ -86,6 +88,7 @@ func carve_spawn_area():
 				##grid[y][x] = TileType.FLOOR #it was SPAWN before
 
 func cellular_automata(iterations: int):
+	print("Number of iterations: ", GameState.CELLULAR_ITERATIONS)
 	for i in range(iterations):
 		var grid_copy = copy_grid(grid)
 
@@ -327,9 +330,9 @@ func draw_map_borders():
 				continue
 			water.set_cell(Vector2i(x, y), WATER_TILE_SOURCE_ID, black_atlas)
 	
-	
-#TODO: add missing black tiles for the border
-#TODO: add collisions for border
+
 #TODO: add missing animations to reset and go to another level
 #TODO: add GPU rain/stalagmite effect
+#TODO: add interaction counter
+#TODO: add menu navigation
 #TODO: add a chest that randomly spawns every time in dirt
