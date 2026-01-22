@@ -230,7 +230,7 @@ func draw_water_underlay():
 			)
 
 const NORTH_BORDER_OFFSET := -4
-enum BorderTile {
+enum InnerBorderTile {
 	WALL,
 	NORTH,
 	NORTH_PLUS,
@@ -240,37 +240,96 @@ enum BorderTile {
 	CORNER
 }
 
-const BORDER_ATLAS := {
-	BorderTile.WALL: Vector2i(1, 3),
-	BorderTile.NORTH: Vector2i(1, 2),
-	BorderTile.NORTH_PLUS: Vector2i(1, 1),
-	BorderTile.EAST: Vector2i(0, 1),
-	BorderTile.SOUTH: Vector2i(1, 0),
-	BorderTile.WEST: Vector2i(2, 1),
-	BorderTile.CORNER: Vector2i(1, 1)
+const INNER_BORDER_ATLAS := {
+	InnerBorderTile.WALL: Vector2i(1, 3),
+	InnerBorderTile.NORTH: Vector2i(1, 2), #this is a wall tile with the conenction with the brown tile
+	InnerBorderTile.NORTH_PLUS: Vector2i(1, 1), #this is the brown tile above the north wall
+	InnerBorderTile.EAST: Vector2i(0, 1),
+	InnerBorderTile.SOUTH: Vector2i(1, 0),
+	InnerBorderTile.WEST: Vector2i(2, 1),
+	InnerBorderTile.CORNER: Vector2i(1, 1)
 }
+
+enum OuterBorderTile {
+	NORTH,
+	EAST,
+	SOUTH,
+	WEST,
+	NE,
+	NW,
+	SE,
+	SW,
+	BLACK
+}
+
+const OUTER_BORDER_ATLAS := {
+	OuterBorderTile.NORTH: Vector2i(5, 0),
+	OuterBorderTile.EAST: Vector2i(6, 1),
+	OuterBorderTile.SOUTH: Vector2i(5, 2),
+	OuterBorderTile.WEST: Vector2i(4, 1),
+	OuterBorderTile.NE: Vector2i(6, 0),
+	OuterBorderTile.NW: Vector2i(4, 0),
+	OuterBorderTile.SE: Vector2i(6, 2),
+	OuterBorderTile.SW: Vector2i(4, 2),
+	OuterBorderTile.BLACK: Vector2i(5, 1),
+}
+const INNER_MIN_X := -1
+const INNER_MAX_X := MAP_WIDTH
+const INNER_MIN_Y := NORTH_BORDER_OFFSET
+const INNER_MAX_Y := MAP_HEIGHT
+const OUTER_BORDER_THICKNESS := 3
+
 
 func draw_map_borders():
 	
+	# the following is to draw the inner borders (north wall + brown tiles) & the black overlay
 	#top and bottom
 	for x in range(0, MAP_WIDTH):
-		water.set_cell(Vector2i(x, -1), WATER_TILE_SOURCE_ID, BORDER_ATLAS[BorderTile.WALL])
-		water.set_cell(Vector2i(x, -2), WATER_TILE_SOURCE_ID, BORDER_ATLAS[BorderTile.WALL])
-		water.set_cell(Vector2i(x, -3), WATER_TILE_SOURCE_ID, BORDER_ATLAS[BorderTile.NORTH])
-		water.set_cell(Vector2i(x, NORTH_BORDER_OFFSET), WATER_TILE_SOURCE_ID, BORDER_ATLAS[BorderTile.NORTH_PLUS])
-		water.set_cell(Vector2i(x, MAP_HEIGHT),  WATER_TILE_SOURCE_ID, BORDER_ATLAS[BorderTile.SOUTH])
-
+		water.set_cell(Vector2i(x, -1), WATER_TILE_SOURCE_ID, INNER_BORDER_ATLAS[InnerBorderTile.WALL])
+		water.set_cell(Vector2i(x, -2), WATER_TILE_SOURCE_ID, INNER_BORDER_ATLAS[InnerBorderTile.WALL])
+		water.set_cell(Vector2i(x, -3), WATER_TILE_SOURCE_ID, INNER_BORDER_ATLAS[InnerBorderTile.NORTH])
+		water.set_cell(Vector2i(x, NORTH_BORDER_OFFSET), WATER_TILE_SOURCE_ID, INNER_BORDER_ATLAS[InnerBorderTile.NORTH_PLUS])
+		water.set_cell(Vector2i(x, MAP_HEIGHT),  WATER_TILE_SOURCE_ID, INNER_BORDER_ATLAS[InnerBorderTile.SOUTH])
+		
+		overlay.set_cell(Vector2i(x, NORTH_BORDER_OFFSET), 0, OUTER_BORDER_ATLAS[OuterBorderTile.NORTH])
+		overlay.set_cell(Vector2i(x, MAP_HEIGHT), 0, OUTER_BORDER_ATLAS[OuterBorderTile.SOUTH])
+	
 	# left & right
-	for y in range(-4, MAP_HEIGHT):
-		water.set_cell(Vector2i(-1, y), WATER_TILE_SOURCE_ID, BORDER_ATLAS[BorderTile.WEST])
-		water.set_cell(Vector2i(MAP_WIDTH, y),  WATER_TILE_SOURCE_ID, BORDER_ATLAS[BorderTile.EAST])
-
+	for y in range(NORTH_BORDER_OFFSET, MAP_HEIGHT):
+		water.set_cell(Vector2i(-1, y), WATER_TILE_SOURCE_ID, INNER_BORDER_ATLAS[InnerBorderTile.WEST])
+		water.set_cell(Vector2i(MAP_WIDTH, y),  WATER_TILE_SOURCE_ID, INNER_BORDER_ATLAS[InnerBorderTile.EAST])
+		
+		overlay.set_cell(Vector2i(-1, y), 0, OUTER_BORDER_ATLAS[OuterBorderTile.WEST])
+		overlay.set_cell(Vector2i(MAP_WIDTH, y), 0, OUTER_BORDER_ATLAS[OuterBorderTile.EAST])
+	
 	#corners 
-	water.set_cell(Vector2i(-1, NORTH_BORDER_OFFSET), WATER_TILE_SOURCE_ID, BORDER_ATLAS[BorderTile.CORNER]) # NW
-	water.set_cell(Vector2i(MAP_WIDTH, NORTH_BORDER_OFFSET), WATER_TILE_SOURCE_ID, BORDER_ATLAS[BorderTile.CORNER]) # NE
-	water.set_cell(Vector2i(-1, MAP_HEIGHT), WATER_TILE_SOURCE_ID, BORDER_ATLAS[BorderTile.CORNER]) # SW
-	water.set_cell(Vector2i(MAP_WIDTH, MAP_HEIGHT), WATER_TILE_SOURCE_ID, BORDER_ATLAS[BorderTile.CORNER]) #SE
+	water.set_cell(Vector2i(-1, NORTH_BORDER_OFFSET), WATER_TILE_SOURCE_ID, INNER_BORDER_ATLAS[InnerBorderTile.CORNER]) # NW
+	water.set_cell(Vector2i(MAP_WIDTH, NORTH_BORDER_OFFSET), WATER_TILE_SOURCE_ID, INNER_BORDER_ATLAS[InnerBorderTile.CORNER]) # NE
+	water.set_cell(Vector2i(-1, MAP_HEIGHT), WATER_TILE_SOURCE_ID, INNER_BORDER_ATLAS[InnerBorderTile.CORNER]) # SW
+	water.set_cell(Vector2i(MAP_WIDTH, MAP_HEIGHT), WATER_TILE_SOURCE_ID, INNER_BORDER_ATLAS[InnerBorderTile.CORNER]) #SE
 
+	overlay.set_cell(Vector2i(-1, NORTH_BORDER_OFFSET), 0, OUTER_BORDER_ATLAS[OuterBorderTile.NW])
+	overlay.set_cell(Vector2i(MAP_WIDTH, NORTH_BORDER_OFFSET), 0, OUTER_BORDER_ATLAS[OuterBorderTile.NE])
+	overlay.set_cell(Vector2i(-1, MAP_HEIGHT), 0, OUTER_BORDER_ATLAS[OuterBorderTile.SW])
+	overlay.set_cell(Vector2i(MAP_WIDTH, MAP_HEIGHT), 0, OUTER_BORDER_ATLAS[OuterBorderTile.SE])
 
+	#draw a 5-tile thick border outside the inner border:
+	var black_atlas := OUTER_BORDER_ATLAS[OuterBorderTile.BLACK]
+	var min_x := INNER_MIN_X - OUTER_BORDER_THICKNESS
+	var max_x := INNER_MAX_X + OUTER_BORDER_THICKNESS
+	var min_y := INNER_MIN_Y - OUTER_BORDER_THICKNESS
+	var max_y := INNER_MAX_Y + OUTER_BORDER_THICKNESS
+
+	for x in range(min_x, max_x + 1):
+		for y in range(min_y, max_y + 1):
+			if x >= INNER_MIN_X and x <= INNER_MAX_X \
+			and y >= INNER_MIN_Y and y <= INNER_MAX_Y:
+				continue
+			water.set_cell(Vector2i(x, y), WATER_TILE_SOURCE_ID, black_atlas)
+	
+	
+#TODO: add missing black tiles for the border
+#TODO: add collisions for border
+#TODO: add missing animations to reset and go to another level
+#TODO: add GPU rain/stalagmite effect
 #TODO: add a chest that randomly spawns every time in dirt
-#TODO: check draw_grid function
