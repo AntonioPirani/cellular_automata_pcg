@@ -80,7 +80,8 @@ func trigger_power():
 	animated_sprite.play("power")
 
 	await animated_sprite.animation_finished
-
+	TransitionScreen.transition()
+	await TransitionScreen.on_transition_finished
 	reload_map()
 	
 func trigger_dig():
@@ -90,6 +91,8 @@ func trigger_dig():
 
 	await animated_sprite.animation_finished
 
+	TransitionScreen.transition()
+	await TransitionScreen.on_transition_finished
 	decrease_cellular_iterations()
 	reload_map()
 
