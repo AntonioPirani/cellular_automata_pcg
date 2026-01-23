@@ -1,0 +1,48 @@
+[gd_scene load_steps=4 format=3 uid="uid://dp6nskm1ks0ii"]
+
+[ext_resource type="Script" uid="uid://b21ctf1swksi2" path="res://scenes/menu.gd" id="1_con2f"]
+[ext_resource type="Texture2D" uid="uid://ch72v311mdqej" path="res://assets/images/main menu.png" id="1_vjb58"]
+[ext_resource type="FontFile" uid="uid://dgpdw485grwgw" path="res://assets/fonts/pixel_operator/PixelOperatorMono8-Bold.ttf" id="2_con2f"]
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_con2f")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(576, 324)
+scale = Vector2(0.75, 0.632813)
+texture = ExtResource("1_vjb58")
+
+[node name="Buttons" type="VBoxContainer" parent="."]
+offset_left = 196.0
+offset_top = 325.0
+offset_right = 460.0
+offset_bottom = 467.0
+theme_override_constants/separation = 30
+
+[node name="StartButton" type="Button" parent="Buttons"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_con2f")
+theme_override_font_sizes/font_size = 32
+text = "START"
+
+[node name="ControlsButton" type="Button" parent="Buttons"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_con2f")
+theme_override_font_sizes/font_size = 32
+text = "CONTROLS"
+
+[node name="QuitButton" type="Button" parent="Buttons"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_con2f")
+theme_override_font_sizes/font_size = 32
+text = "QUIT"
+
+[connection signal="pressed" from="Buttons/StartButton" to="." method="_on_start_button_pressed"]
+[connection signal="pressed" from="Buttons/ControlsButton" to="." method="_on_controls_button_pressed"]
+[connection signal="pressed" from="Buttons/QuitButton" to="." method="_on_quit_button_pressed"]
