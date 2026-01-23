@@ -93,16 +93,16 @@ func trigger_dig():
 
 	TransitionScreen.transition()
 	await TransitionScreen.on_transition_finished
-	decrease_cellular_iterations()
+	
+	#decrease_cellular_iterations()
+	GameState.CELLULAR_ITERATIONS = max(0, GameState.CELLULAR_ITERATIONS - 1)
+	#print("from player, iterations: ", max(0, GameState.CELLULAR_ITERATIONS - 1))
+	#print("from player, MAP: ", GameState.CELLULAR_ITERATIONS)
+	
 	reload_map()
 
 func reload_map():
 	get_tree().reload_current_scene()
-
-func decrease_cellular_iterations():
-	GameState.CELLULAR_ITERATIONS = max(0, GameState.CELLULAR_ITERATIONS - 1)
-	#print("from player, iterations: ", max(0, GameState.CELLULAR_ITERATIONS - 1))
-	#print("from player, MAP: ", GameState.CELLULAR_ITERATIONS)
 
 
 func zoom_in():

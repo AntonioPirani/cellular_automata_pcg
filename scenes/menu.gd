@@ -11,6 +11,8 @@ func play_click_sound() -> void:
 
 func _on_start_button_pressed() -> void:
 	play_click_sound()
+	TransitionScreen.transition()
+	await TransitionScreen.on_transition_finished
 	get_tree().change_scene_to_file("res://scenes/main.tscn")
 
 func _on_controls_button_pressed() -> void:
