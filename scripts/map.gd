@@ -6,6 +6,7 @@ class_name Map
 @onready var ground: TileMapLayer = $Ground
 @onready var overlay: TileMapLayer = $Overlay
 @onready var player := get_parent().get_node("Player")
+@onready var treasure: Area2D = $Treasure
 
 enum TileType {
 	FLOOR,
@@ -16,7 +17,7 @@ enum TileType {
 const MAP_WIDTH := 32
 const MAP_HEIGHT := 32
 const NOISE_DENSITY := 60
-#var CELLULAR_ITERATIONS := 10 # the more the smoother
+#var CELLULAR_ITERATIONS := 10 # the more the smoother; moved to global parameters
 const SPAWN_RADIUS := 1 # 1 -> 3x3 square
 
 const TILE_SOURCE_ID := 0
@@ -39,7 +40,9 @@ func _ready() -> void:
 	carve_spawn_area()
 	cellular_automata(GameState.CELLULAR_ITERATIONS)
 	draw_grid()
+	place_treasure()
 	player.global_position = ground.to_global(get_spawn_world_position())
+
 
 func _process(delta: float) -> void:
 	pass
@@ -330,6 +333,30 @@ func draw_map_borders():
 				continue
 			water.set_cell(Vector2i(x, y), WATER_TILE_SOURCE_ID, black_atlas)
 	
+func place_treasure():
+	if not has_node("Treasure"):
+		return
 
-#TODO: add random pebbles generation
-#TODO: add a chest that randomly spawns every time in dirt
+	var candidates: Array[Vector2i] = []
+
+	# Collect valid floor cells
+	for x in range(MAP_WIDTH):
+		for y in range(MAP_HEIGHT):
+			if grid[x][y] != TileType.FLOOR:
+				continue
+			if is_in_spawn_area(x, y):
+				continue
+
+			candidates.append(Vector2i(x, y))
+
+	if candidates.is_empty():
+		return
+
+	var cell: Vector2i = candidates.pick_random()
+
+	# Cell → world conversion
+	var world_pos := ground.to_global(
+		ground.map_to_local(cell) + Vector2(ground.tile_set.tile_size / 2)
+	)
+
+	treasure.global_position = world_pos
