@@ -331,7 +331,5 @@ func draw_map_borders():
 			water.set_cell(Vector2i(x, y), WATER_TILE_SOURCE_ID, black_atlas)
 	
 
-#TODO: add sound for the animations
-#TODO: add GPU rain/stalagmite effect
 #TODO: add random pebbles generation
 #TODO: add a chest that randomly spawns every time in dirt
