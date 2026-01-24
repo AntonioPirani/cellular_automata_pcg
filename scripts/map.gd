@@ -333,7 +333,5 @@ func draw_map_borders():
 
 #TODO: add sound for the animations
 #TODO: add GPU rain/stalagmite effect
-#TODO: add interaction counter
-#TODO: add menu navigation
 #TODO: add random pebbles generation
 #TODO: add a chest that randomly spawns every time in dirt

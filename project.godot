@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="CellularAutomataPCG"
-run/main_scene="uid://q8qp71e6ofsn"
+run/main_scene="uid://dp6nskm1ks0ii"
 config/features=PackedStringArray("4.4", "Forward Plus")
 
 [autoload]

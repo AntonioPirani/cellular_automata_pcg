@@ -1,10 +1,13 @@
-[gd_scene load_steps=4 format=3 uid="uid://q8qp71e6ofsn"]
+[gd_scene load_steps=6 format=3 uid="uid://q8qp71e6ofsn"]
 
 [ext_resource type="PackedScene" uid="uid://c5a2it7xbdfjq" path="res://scenes/map.tscn" id="1_0wfyh"]
+[ext_resource type="Script" uid="uid://dbnldlby8npmc" path="res://scripts/main.gd" id="1_tbgi4"]
 [ext_resource type="PackedScene" uid="uid://ch1c2h4ickq60" path="res://scenes/player.tscn" id="2_sugp2"]
 [ext_resource type="Script" uid="uid://baunf00e43wd0" path="res://scripts/control_labels.gd" id="3_sugp2"]
+[ext_resource type="AudioStream" uid="uid://d3v0m5fg7w4ab" path="res://assets/sounds/music/waterdrops.mp3" id="5_tefeu"]
 
 [node name="Main" type="Node2D"]
+script = ExtResource("1_tbgi4")
 
 [node name="Map" parent="." instance=ExtResource("1_0wfyh")]
 
@@ -36,3 +39,8 @@ offset_bottom = -13.0
 grow_horizontal = 0
 grow_vertical = 0
 text = "Cellular Iterations: ##"
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5_tefeu")
+volume_db = -25.85
+parameters/looping = true

@@ -1,8 +1,12 @@
-[gd_scene load_steps=82 format=3 uid="uid://ch1c2h4ickq60"]
+[gd_scene load_steps=86 format=3 uid="uid://ch1c2h4ickq60"]
 
 [ext_resource type="Script" uid="uid://x32rshayw82r" path="res://scripts/player.gd" id="1_g2els"]
 [ext_resource type="Texture2D" uid="uid://dia3i8roda3dy" path="res://assets/sprites/fox.png" id="2_g2els"]
 [ext_resource type="Texture2D" uid="uid://boevorypt8f2e" path="res://assets/sprites/fox_2.png" id="2_qhqgy"]
+[ext_resource type="AudioStream" uid="uid://bn7mu5irx864w" path="res://assets/sounds/effects/walking2.mp3" id="4_fjrip"]
+[ext_resource type="AudioStream" uid="uid://mf37qpv3fa3p" path="res://assets/sounds/effects/jump.mp3" id="5_smehm"]
+[ext_resource type="AudioStream" uid="uid://dov38hi0vbm8i" path="res://assets/sounds/effects/sleeping.mp3" id="6_ur7pv"]
+[ext_resource type="AudioStream" uid="uid://ciqym2rtlfdi8" path="res://assets/sounds/effects/magic1.mp3" id="7_y4r1p"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_8svfe"]
 atlas = ExtResource("2_qhqgy")
@@ -582,3 +586,21 @@ shape = SubResource("RectangleShape2D_a8ls1")
 
 [node name="Camera2D" type="Camera2D" parent="."]
 zoom = Vector2(4, 4)
+
+[node name="Audios" type="Node2D" parent="."]
+
+[node name="WalkSound" type="AudioStreamPlayer2D" parent="Audios"]
+stream = ExtResource("4_fjrip")
+volume_db = -2.405
+parameters/looping = true
+
+[node name="DigSound" type="AudioStreamPlayer2D" parent="Audios"]
+stream = ExtResource("5_smehm")
+
+[node name="SleepSound" type="AudioStreamPlayer2D" parent="Audios"]
+stream = ExtResource("6_ur7pv")
+parameters/looping = true
+
+[node name="PowerSound" type="AudioStreamPlayer2D" parent="Audios"]
+stream = ExtResource("7_y4r1p")
+volume_db = -16.231

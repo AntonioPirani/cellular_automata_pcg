@@ -12,6 +12,11 @@ const ZOOM_SPEED := 5.0  # the higher the faster interpolation
 
 @onready var animated_sprite = $AnimatedSprite2D
 @onready var cam: Camera2D = $Camera2D
+@onready var walk_sound: AudioStreamPlayer2D = $Audios/WalkSound
+@onready var sleep_sound: AudioStreamPlayer2D = $Audios/SleepSound
+@onready var power_sound: AudioStreamPlayer2D = $Audios/PowerSound
+@onready var dig_sound: AudioStreamPlayer2D = $Audios/DigSound
+
 
 var idle_timer: float = 0.0
 const IDLE_TIMEOUT: float = 3.0
@@ -40,6 +45,9 @@ func _physics_process(delta: float) -> void:
 	if direction != Vector2.ZERO:
 		velocity = direction * SPEED
 		animated_sprite.play("walk")
+		play_loop(walk_sound)
+		stop_loop(sleep_sound)
+
 		idle_timer = 0.0 # reset the timer if the player moves
 		
 		if direction.x != 0:
@@ -51,9 +59,13 @@ func _physics_process(delta: float) -> void:
 		
 		if idle_timer >= IDLE_TIMEOUT:
 			animated_sprite.play("sleep")
+			stop_loop(walk_sound)
+			play_loop(sleep_sound)
 		else:
 			animated_sprite.play("idle")
-	
+			stop_loop(walk_sound)
+			stop_loop(sleep_sound)
+
 	move_and_slide()
 
 func _input(event: InputEvent) -> void:
@@ -78,6 +90,8 @@ func trigger_power():
 	is_busy = true
 	velocity = Vector2.ZERO
 	animated_sprite.play("power")
+	power_sound.pitch_scale = 2
+	power_sound.play()
 
 	await animated_sprite.animation_finished
 	TransitionScreen.transition()
@@ -88,6 +102,7 @@ func trigger_dig():
 	is_busy = true
 	velocity = Vector2.ZERO
 	animated_sprite.play("dig")
+	dig_sound.play()
 
 	await animated_sprite.animation_finished
 
@@ -114,3 +129,11 @@ func zoom_out():
 	target_zoom += Vector2(ZOOM_STEP, ZOOM_STEP)
 	target_zoom.x = clamp(target_zoom.x, MIN_ZOOM, MAX_ZOOM)
 	target_zoom.y = clamp(target_zoom.y, MIN_ZOOM, MAX_ZOOM)
+	
+func play_loop(sound: AudioStreamPlayer2D):
+	if not sound.playing:
+		sound.play()
+
+func stop_loop(sound: AudioStreamPlayer2D):
+	if sound.playing:
+		sound.stop()
