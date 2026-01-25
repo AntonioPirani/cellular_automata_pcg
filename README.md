@@ -137,5 +137,25 @@ A particle generator is added in the main scene using a `CPUParticle2D` object. 
 ## Where to play
 
 To play this game, simply download the ZIP folder and click on the .exe file. 
-
 You can download it from https://github.com/AntonioPirani/cellular_automata_pcg or https://anto14.itch.io/beneath-the-burrow
+
+## Credits
+
+Tileset asset: https://schwarnhild.itch.io/basic-caves-and-dungeons-tileset-32x32-pixels
+
+Character sprite: https://elthen.itch.io/2d-pixel-art-fox-sprites
+
+Background music: https://pixabay.com/sound-effects/film-special-effects-waterdrops-cave-echo-sounds-230896/
+
+Power actived sound effect: https://pixabay.com/ound-effects/film-special-effects-magical-rock-spell-190273/
+
+Jump/dig sound effect: https://pixabay.com/sound-effects/film-special-effects-cartoon-jump-6462/
+
+Walking sound effect: https://pixabay.com/sound-effects/film-special-effects-sand-walk-106366/
+
+Sleeping sound effect: https://pixabay.com/sound-effects/nature-dog-sleeping-1-68344/
+
+Transition screen: https://www.youtu
+be.com/watch?v=Shj_QVwrefY
+
+CA algorithm inspiration: https://www.youtube.com/watch?v=slTEz6555Ts
